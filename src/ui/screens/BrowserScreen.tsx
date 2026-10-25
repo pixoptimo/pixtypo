@@ -12,6 +12,8 @@ interface BrowserScreenProps {
   effects: TypographyEffect[];
   selection: TextSelectionInfo;
   theme: "light" | "dark";
+  appliedEffectId?: string | null;
+  notificationMsg?: string | null;
   onToggleTheme: () => void;
   onSelectEffect: (effect: TypographyEffect) => void;
   onClosePlugin?: () => void;
@@ -21,6 +23,8 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   effects,
   selection,
   theme,
+  appliedEffectId,
+  notificationMsg,
   onToggleTheme,
   onSelectEffect,
   onClosePlugin,
@@ -84,6 +88,11 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
     return result;
   }, [effects, searchQuery, activeCategory, sortOption]);
 
+  const appliedEffect = useMemo(() => {
+    if (!appliedEffectId) return null;
+    return effects.find((e) => e.id === appliedEffectId) || null;
+  }, [effects, appliedEffectId]);
+
   return (
     <div className="browser-screen">
       {/* 1. Header */}
@@ -131,6 +140,7 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
               key={effect.id}
               effect={effect}
               lettermark={selection.lettermark || "Ag"}
+              isApplied={appliedEffectId === effect.id}
               onClick={() => onSelectEffect(effect)}
             />
           ))}
@@ -155,8 +165,33 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
         </div>
       </div>
 
+      {/* Active Effect Bar if applied */}
+      {appliedEffect && (
+        <div className="bottom-active-bar">
+          <div className="bottom-active-text">
+            <span className="bottom-active-dot" />
+            <span className="bottom-active-label">Applied:</span>
+            <strong className="bottom-active-name">{appliedEffect.name}</strong>
+          </div>
+          <button
+            className="bottom-reapply-btn"
+            onClick={() => onSelectEffect(appliedEffect)}
+            type="button"
+          >
+            Re-apply to Text
+          </button>
+        </div>
+      )}
+
       {/* 7. Footer */}
       <Footer />
+
+      {/* Toast Notification */}
+      {notificationMsg && (
+        <div className="applied-toast-notification">
+          <span>✨ {notificationMsg}</span>
+        </div>
+      )}
 
       {/* Optional Pro Modal */}
       {showProModal && (
@@ -350,6 +385,98 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
           font-size: 13px;
           cursor: pointer;
           box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Bottom Active Effect Bar */
+        .bottom-active-bar {
+          background: var(--bg-card);
+          border-top: 1px solid var(--border-light);
+          padding: 8px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          z-index: 10;
+          box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .bottom-active-text {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          min-width: 0;
+          overflow: hidden;
+        }
+
+        .bottom-active-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: var(--radius-full);
+          background: #22C55E;
+          box-shadow: 0 0 8px #22C55E;
+          flex-shrink: 0;
+        }
+
+        .bottom-active-label {
+          color: var(--text-muted);
+          flex-shrink: 0;
+        }
+
+        .bottom-active-name {
+          color: var(--text-main);
+          font-weight: 700;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .bottom-reapply-btn {
+          padding: 5px 12px;
+          border-radius: var(--radius-md);
+          background: var(--brand-primary);
+          color: #FFFFFF;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.15s ease;
+          flex-shrink: 0;
+        }
+
+        .bottom-reapply-btn:hover {
+          background: var(--brand-primary-hover);
+        }
+
+        /* Toast notification */
+        .applied-toast-notification {
+          position: fixed;
+          bottom: 54px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #0F172A;
+          color: #FFFFFF;
+          padding: 8px 16px;
+          border-radius: var(--radius-full);
+          font-size: 12px;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+          z-index: 90;
+          animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          pointer-events: none;
+          white-space: nowrap;
+        }
+
+        @keyframes toastSlideUp {
+          from {
+            opacity: 0;
+            transform: translate(-50%, 12px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
         }
       `}</style>
     </div>

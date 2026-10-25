@@ -7,8 +7,9 @@ import { TextSelectionInfo, DEFAULT_MOCK_SELECTION } from "../shared/types/selec
 import { UIMessage, PluginMessage } from "../shared/types/messages";
 
 export const App: React.FC = () => {
-  const [currentScreen, setCurrentScreen] = useState<"browser" | "editor">("browser");
   const [selectedEffect, setSelectedEffect] = useState<TypographyEffect | null>(null);
+  const [appliedEffectId, setAppliedEffectId] = useState<string | null>(null);
+  const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
   const [selection, setSelection] = useState<TextSelectionInfo>(DEFAULT_MOCK_SELECTION);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -31,7 +32,7 @@ export const App: React.FC = () => {
           setTheme(pluginMessage.payload.theme);
           break;
         case "APPLY_SUCCESS":
-          // Handled in EditorScreen
+          // Notified through toast
           break;
         case "APPLY_ERROR":
           alert(`Could not apply effect: ${pluginMessage.payload.error}`);
@@ -57,16 +58,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleSelectEffect = (effect: TypographyEffect) => {
-    setSelectedEffect(effect);
-    setCurrentScreen("editor");
-  };
-
-  const handleBackToBrowser = () => {
-    setCurrentScreen("browser");
-    setSelectedEffect(null);
-  };
-
   const handleApplyEffect = (effectId: string, values: EffectValues) => {
     sendToFigma({
       type: "APPLY_EFFECT",
@@ -76,6 +67,32 @@ export const App: React.FC = () => {
         targetNodeId: selection.nodeId,
       },
     });
+  };
+
+  // 1-Click Select & Apply for Free Version
+  const handleSelectEffect = (effect: TypographyEffect) => {
+    if (effect.tier === "pro") {
+      // Pro effects show upgrade dialog
+      setSelectedEffect(effect);
+      return;
+    }
+
+    // Extract curated default values
+    const defaultValues: EffectValues = {};
+    for (const param of effect.parameters) {
+      defaultValues[param.id] = param.defaultValue;
+    }
+
+    setSelectedEffect(effect);
+    setAppliedEffectId(effect.id);
+    setNotificationMsg(`Applied "${effect.name}" to text!`);
+
+    // Auto-dismiss notification after 3.2s
+    setTimeout(() => {
+      setNotificationMsg((prev) => (prev?.includes(effect.name) ? null : prev));
+    }, 3200);
+
+    handleApplyEffect(effect.id, defaultValues);
   };
 
   const handleToggleTheme = () => {
@@ -91,24 +108,16 @@ export const App: React.FC = () => {
   return (
     <div className={`pixtypo-outer-viewport ${isStandalone ? "is-standalone" : ""}`}>
       <div className="pixtypo-app-root">
-        {currentScreen === "browser" || !selectedEffect ? (
-          <BrowserScreen
-            effects={EFFECTS_REGISTRY}
-            selection={selection}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-            onSelectEffect={handleSelectEffect}
-            onClosePlugin={handleClosePlugin}
-          />
-        ) : (
-          <EditorScreen
-            effect={selectedEffect}
-            selection={selection}
-            onBack={handleBackToBrowser}
-            onApply={handleApplyEffect}
-            onClosePlugin={handleClosePlugin}
-          />
-        )}
+        <BrowserScreen
+          effects={EFFECTS_REGISTRY}
+          selection={selection}
+          theme={theme}
+          appliedEffectId={appliedEffectId}
+          notificationMsg={notificationMsg}
+          onToggleTheme={handleToggleTheme}
+          onSelectEffect={handleSelectEffect}
+          onClosePlugin={handleClosePlugin}
+        />
       </div>
 
       <style>{`

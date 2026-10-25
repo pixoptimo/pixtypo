@@ -7,18 +7,20 @@ interface EffectCardProps {
   effect: TypographyEffect;
   lettermark?: string;
   onClick: () => void;
+  isApplied?: boolean;
 }
 
 export const EffectCard: React.FC<EffectCardProps> = ({
   effect,
   lettermark = "Ag",
   onClick,
+  isApplied = false,
 }) => {
   const isPro = effect.tier === "pro";
 
   return (
     <div
-      className={`effect-card ${isPro ? "is-pro-card" : ""}`}
+      className={`effect-card ${isPro ? "is-pro-card" : ""} ${isApplied ? "is-applied-card" : ""}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -40,12 +42,25 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           <div className="effect-name-wrap">
             <h3 className="effect-title">{effect.name}</h3>
           </div>
-          <span className={`effect-badge ${isPro ? "badge-pro" : "badge-free"}`}>
-            {isPro && <Crown size={10} className="badge-crown" />}
-            {isPro ? "Pro" : "Free"}
+          <span className={`effect-badge ${isApplied ? "badge-applied" : isPro ? "badge-pro" : "badge-free"}`}>
+            {isApplied ? "Applied ✓" : isPro ? <><Crown size={10} className="badge-crown" /> Pro</> : "Free"}
           </span>
         </div>
         <p className="effect-tagline">{effect.tagline}</p>
+        
+        {/* 1-Click Action */}
+        <div className="card-apply-row">
+          <button
+            className={`card-apply-action-btn ${isApplied ? "applied" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+            type="button"
+          >
+            {isApplied ? "Applied ✓" : isPro ? "Unlock Pro" : "Apply"}
+          </button>
+        </div>
       </div>
 
       <style>{`
@@ -120,6 +135,11 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           text-overflow: ellipsis;
         }
 
+        .effect-card.is-applied-card {
+          border-color: var(--brand-primary);
+          box-shadow: 0 0 0 1.5px var(--brand-primary), var(--shadow-md);
+        }
+
         .effect-badge {
           display: inline-flex;
           align-items: center;
@@ -134,6 +154,16 @@ export const EffectCard: React.FC<EffectCardProps> = ({
         .badge-free {
           background: var(--badge-free-bg);
           color: var(--badge-free-text);
+        }
+
+        .badge-applied {
+          background: #DCFCE7;
+          color: #15803D;
+        }
+
+        [data-theme="dark"] .badge-applied {
+          background: rgba(34, 197, 94, 0.2);
+          color: #4ADE80;
         }
 
         .badge-pro {
@@ -154,6 +184,45 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
+        }
+
+        .card-apply-row {
+          margin-top: 8px;
+          display: flex;
+        }
+
+        .card-apply-action-btn {
+          width: 100%;
+          padding: 4px 8px;
+          border-radius: var(--radius-sm);
+          font-size: 11px;
+          font-weight: 700;
+          border: 1px solid var(--border-light);
+          background: var(--bg-surface-subtle);
+          color: var(--brand-primary);
+          cursor: pointer;
+          transition: all 0.15s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .card-apply-action-btn:hover {
+          background: var(--brand-primary);
+          color: #FFFFFF;
+          border-color: var(--brand-primary);
+        }
+
+        .card-apply-action-btn.applied {
+          background: #DCFCE7;
+          color: #15803D;
+          border-color: #86EFAC;
+        }
+
+        [data-theme="dark"] .card-apply-action-btn.applied {
+          background: rgba(34, 197, 94, 0.2);
+          color: #4ADE80;
+          border-color: rgba(34, 197, 94, 0.3);
         }
 
         /* Thumbnail Art Styling */
