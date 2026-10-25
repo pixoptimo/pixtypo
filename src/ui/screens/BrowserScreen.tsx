@@ -73,10 +73,10 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
         result.sort((a, b) => a.name.localeCompare(b.name));
         break;
       case "free":
-        result.sort((a, b) => (a.tier === "free" ? -1 : 1));
+        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "free" ? -1 : 1));
         break;
       case "pro":
-        result.sort((a, b) => (a.tier === "pro" ? -1 : 1));
+        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "pro" ? -1 : 1));
         break;
       case "newest":
       case "recommended":

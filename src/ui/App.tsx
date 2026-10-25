@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { BrowserScreen } from "./screens/BrowserScreen";
-import { EditorScreen } from "./screens/EditorScreen";
 import { EFFECTS_REGISTRY } from "../core/effects/registry";
 import { TypographyEffect, EffectValues } from "../shared/types/effect";
 import { TextSelectionInfo, DEFAULT_MOCK_SELECTION } from "../shared/types/selection";
 import { UIMessage, PluginMessage } from "../shared/types/messages";
 
 export const App: React.FC = () => {
-  const [selectedEffect, setSelectedEffect] = useState<TypographyEffect | null>(null);
   const [appliedEffectId, setAppliedEffectId] = useState<string | null>(null);
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
   const [selection, setSelection] = useState<TextSelectionInfo>(DEFAULT_MOCK_SELECTION);
@@ -72,8 +70,6 @@ export const App: React.FC = () => {
   // 1-Click Select & Apply for Free Version
   const handleSelectEffect = (effect: TypographyEffect) => {
     if (effect.tier === "pro") {
-      // Pro effects show upgrade dialog
-      setSelectedEffect(effect);
       return;
     }
 
@@ -83,7 +79,6 @@ export const App: React.FC = () => {
       defaultValues[param.id] = param.defaultValue;
     }
 
-    setSelectedEffect(effect);
     setAppliedEffectId(effect.id);
     setNotificationMsg(`Applied "${effect.name}" to text!`);
 
