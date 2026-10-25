@@ -36,14 +36,13 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   // Derive categories list
   const categories: EffectCategory[] = [
     "All",
-    "3D",
+    "Popular",
     "Glass",
-    "Metallic",
-    "Clay",
-    "Emboss",
+    "3D",
     "Glow",
-    "Pop",
-    "Retro",
+    "Metallic",
+    "Graphic",
+    "Editorial",
   ];
 
   // Filter & sort effects
@@ -62,7 +61,9 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
     }
 
     // Category filter
-    if (activeCategory !== "All") {
+    if (activeCategory === "Popular") {
+      result = result.filter((e) => e.starred);
+    } else if (activeCategory !== "All") {
       result = result.filter(
         (e) => e.category.toLowerCase() === activeCategory.toLowerCase()
       );
@@ -76,7 +77,7 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       case "newest":
       case "recommended":
       default:
-        // Keep default curated order
+        // Keep default curated priority order (01 to 12)
         break;
     }
 
@@ -122,7 +123,9 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
         {/* 5. Section Header */}
         <div className="effects-section-header">
           <h2 className="section-title">
-            {activeCategory === "3D" ? "3D Typography Options" : "Typography Effects"}
+            {activeCategory === "All"
+              ? "Typography Style Library (12)"
+              : `${activeCategory} Styles`}
           </h2>
           <span className="section-count">{filteredEffects.length} styles</span>
         </div>
@@ -133,7 +136,7 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
             <EffectCard
               key={effect.id}
               effect={effect}
-              lettermark={selection.lettermark || "Ag"}
+              lettermark={selection.characters?.trim() || "Hello"}
               isApplied={appliedEffectId === effect.id}
               onClick={() => onSelectEffect(effect)}
             />

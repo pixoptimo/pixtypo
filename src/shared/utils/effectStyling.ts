@@ -1,4 +1,6 @@
 import { EffectValues } from "../types/effect";
+import { V1_TYPOGRAPHY_STYLES } from "../../core/styles/styleLibrary";
+import { compileSemanticStyle } from "../../core/engine/styleCompiler";
 
 export function hexToFigmaRgb(hex: string): { r: number; g: number; b: number } {
   let clean = hex.replace("#", "").trim();
@@ -58,9 +60,41 @@ export interface FigmaEffectDefinition {
  */
 export function getEffectSpecifications(
   effectId: string,
-  values: EffectValues,
+  values: EffectValues = {},
   scale: number = 1.0
 ): { css: ComputedCssResult; figma: FigmaEffectDefinition } {
+  // Check if effect is one of the V1 Typography Styles
+  const semanticStyle = V1_TYPOGRAPHY_STYLES.find(
+    (s) => s.id === effectId || s.index === effectId || s.name.toLowerCase() === effectId.toLowerCase()
+  );
+
+  if (semanticStyle) {
+    const compiled = compileSemanticStyle(semanticStyle, scale);
+    return {
+      css: compiled.css,
+      figma: {
+        fills: compiled.figma.fills.map((f) => {
+          if (f.type === "SOLID" && f.color) {
+            return { type: "SOLID", color: f.color, opacity: f.opacity };
+          }
+          const fallback =
+            f.gradientStops && f.gradientStops[0]
+              ? f.gradientStops[0].color
+              : { r: 1, g: 1, b: 1 };
+          return {
+            type: "SOLID",
+            color: { r: fallback.r, g: fallback.g, b: fallback.b },
+            opacity: f.opacity,
+          };
+        }),
+        strokes: compiled.figma.strokes,
+        strokeWeight: compiled.figma.strokeWeight,
+        strokeAlign: "CENTER",
+        effects: compiled.figma.effects,
+      },
+    };
+  }
+
   // Normalize parameters
   const angle = Number(values.angle ?? 60);
   const rad = (angle * Math.PI) / 180;
