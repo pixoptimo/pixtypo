@@ -1,19 +1,15 @@
 import React from "react";
-import { Sun, Moon, Crown, X } from "lucide-react";
+import { Sun, Moon, X } from "lucide-react";
 
 interface HeaderProps {
   theme: "light" | "dark";
   onToggleTheme: () => void;
-  isPro?: boolean;
-  onOpenProModal?: () => void;
   onClosePlugin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   theme,
   onToggleTheme,
-  isPro = false,
-  onOpenProModal,
   onClosePlugin,
 }) => {
   return (
@@ -29,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onClosePlugin}
           aria-label="Close Plugin"
           title="Close"
+          type="button"
         >
           <X size={15} />
         </button>
@@ -50,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onToggleTheme}
             title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
             aria-label="Toggle Theme"
+            type="button"
           >
             <span className={`theme-icon ${theme === "light" ? "active" : ""}`}>
               <Sun size={14} />
@@ -57,16 +55,6 @@ export const Header: React.FC<HeaderProps> = ({
             <span className={`theme-icon ${theme === "dark" ? "active" : ""}`}>
               <Moon size={14} />
             </span>
-          </button>
-
-          {/* Pro Status Button */}
-          <button
-            className={`pro-status-btn ${isPro ? "is-pro" : ""}`}
-            onClick={onOpenProModal}
-            title="PixTypo Pro"
-          >
-            <Crown size={14} className="crown-icon" />
-            <span>Pro</span>
           </button>
         </div>
       </div>
@@ -107,21 +95,23 @@ export const Header: React.FC<HeaderProps> = ({
         }
 
         .window-title {
-          font-size: 13px;
-          font-weight: 600;
-          color: var(--text-main);
+          font-size: 12px;
+          font-weight: 700;
+          color: var(--text-secondary);
           letter-spacing: -0.01em;
         }
 
         .window-close-btn {
-          width: 26px;
-          height: 26px;
-          border-radius: 6px;
+          width: 24px;
+          height: 24px;
+          border-radius: var(--radius-sm);
           display: flex;
           align-items: center;
           justify-content: center;
           color: var(--text-muted);
-          transition: all 0.15s ease;
+          background: transparent;
+          cursor: pointer;
+          transition: background 0.15s ease, color 0.15s ease;
         }
 
         .window-close-btn:hover {
@@ -133,34 +123,32 @@ export const Header: React.FC<HeaderProps> = ({
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-top: 2px;
         }
 
         .brand-title {
-          font-size: 26px;
+          font-size: 20px;
           font-weight: 800;
-          line-height: 1.1;
-          letter-spacing: -0.03em;
           color: var(--text-main);
+          letter-spacing: -0.02em;
+          line-height: 1.1;
         }
 
         .brand-title-accent {
-          background: var(--brand-gradient);
+          background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
 
         .brand-tagline {
-          font-size: 12px;
+          font-size: 11px;
           color: var(--text-muted);
-          margin-top: 3px;
-          font-weight: 450;
+          margin-top: 2px;
         }
 
         .header-actions {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
         }
 
         .theme-toggle-pill {
@@ -190,34 +178,6 @@ export const Header: React.FC<HeaderProps> = ({
           background: var(--bg-card);
           color: var(--text-main);
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .pro-status-btn {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 14px;
-          border-radius: var(--radius-full);
-          background: var(--brand-pro-gradient);
-          color: #FFFFFF;
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .pro-status-btn:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
-        }
-
-        .pro-status-btn:active {
-          transform: translateY(0);
-        }
-
-        .crown-icon {
-          color: #FCD34D;
         }
       `}</style>
     </header>

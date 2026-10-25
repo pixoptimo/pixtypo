@@ -5,6 +5,7 @@ export type EffectCategory =
   | "3D"
   | "Glass"
   | "Metallic"
+  | "Clay"
   | "Emboss"
   | "Glow"
   | "Pop"

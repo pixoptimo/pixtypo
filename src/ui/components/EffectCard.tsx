@@ -1,6 +1,5 @@
 import React from "react";
 import { TypographyEffect } from "../../shared/types/effect";
-import { Crown } from "lucide-react";
 import { getSharedEffectStyle } from "../../shared/utils/effectStyling";
 
 interface EffectCardProps {
@@ -16,11 +15,9 @@ export const EffectCard: React.FC<EffectCardProps> = ({
   onClick,
   isApplied = false,
 }) => {
-  const isPro = effect.tier === "pro";
-
   return (
     <div
-      className={`effect-card ${isPro ? "is-pro-card" : ""} ${isApplied ? "is-applied-card" : ""}`}
+      className={`effect-card ${isApplied ? "is-applied-card" : ""}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -38,14 +35,12 @@ export const EffectCard: React.FC<EffectCardProps> = ({
 
       {/* Meta details */}
       <div className="effect-card-info">
-        <div className="effect-header-line">
-          <div className="effect-name-wrap">
-            <h3 className="effect-title">{effect.name}</h3>
-          </div>
-          <span className={`effect-badge ${isApplied ? "badge-applied" : isPro ? "badge-pro" : "badge-free"}`}>
-            {isApplied ? "Applied ✓" : isPro ? <><Crown size={10} className="badge-crown" /> Pro</> : "Free"}
+        <div className="effect-cat-row">
+          <span className={`effect-badge ${isApplied ? "badge-applied" : "badge-cat"}`}>
+            {isApplied ? "Applied ✓" : effect.category}
           </span>
         </div>
+        <h3 className="effect-title" title={effect.name}>{effect.name}</h3>
         <p className="effect-tagline">{effect.tagline}</p>
         
         {/* 1-Click Action */}
@@ -58,7 +53,7 @@ export const EffectCard: React.FC<EffectCardProps> = ({
             }}
             type="button"
           >
-            {isApplied ? "Applied ✓" : isPro ? "Unlock Pro" : "Apply"}
+            {isApplied ? "Applied ✓" : "Apply"}
           </button>
         </div>
       </div>
@@ -111,28 +106,22 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           overflow: hidden;
         }
 
-        .effect-header-line {
+        .effect-cat-row {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 4px;
-          min-width: 0;
-        }
-
-        .effect-name-wrap {
-          flex: 1;
-          min-width: 0;
-          overflow: hidden;
+          margin-bottom: 2px;
         }
 
         .effect-title {
-          font-size: 13px;
+          font-size: 12.5px;
           font-weight: 700;
           color: var(--text-main);
           letter-spacing: -0.01em;
-          white-space: nowrap;
+          line-height: 1.25;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
           overflow: hidden;
-          text-overflow: ellipsis;
         }
 
         .effect-card.is-applied-card {
@@ -151,9 +140,10 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           text-transform: capitalize;
         }
 
-        .badge-free {
-          background: var(--badge-free-bg);
-          color: var(--badge-free-text);
+        .badge-cat {
+          background: var(--bg-surface-subtle);
+          color: var(--text-muted);
+          border: 1px solid var(--border-light);
         }
 
         .badge-applied {
@@ -164,15 +154,6 @@ export const EffectCard: React.FC<EffectCardProps> = ({
         [data-theme="dark"] .badge-applied {
           background: rgba(34, 197, 94, 0.2);
           color: #4ADE80;
-        }
-
-        .badge-pro {
-          background: var(--badge-pro-bg);
-          color: var(--badge-pro-text);
-        }
-
-        .badge-crown {
-          color: #FCD34D;
         }
 
         .effect-tagline {

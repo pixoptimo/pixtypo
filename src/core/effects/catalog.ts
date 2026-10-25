@@ -420,7 +420,7 @@ export const MASTER_EFFECTS_CATALOG: TypographyEffect[] = [
     name: "Cyber Neon Glass",
     tagline: "High-tech translucent teal glass with illuminated electric cyan rim",
     category: "Glass",
-    tier: "pro",
+    tier: "free",
     accentColor: "#06B6D4",
     previewGradient: "linear-gradient(135deg, #042F2E 0%, #22D3EE 100%)",
     renderer: "native",
@@ -454,7 +454,7 @@ export const MASTER_EFFECTS_CATALOG: TypographyEffect[] = [
     name: "Rose Quartz Jelly Glass",
     tagline: "Soft translucent pink quartz glass with pillowy glossy reflections",
     category: "Glass",
-    tier: "pro",
+    tier: "free",
     accentColor: "#EC4899",
     previewGradient: "linear-gradient(135deg, #FBCFE8 0%, #BE185D 100%)",
     renderer: "native",
@@ -488,7 +488,7 @@ export const MASTER_EFFECTS_CATALOG: TypographyEffect[] = [
     name: "Architectural Etched Glass",
     tagline: "Modern architectural ribbed glass with crisp silver specular highlights",
     category: "Glass",
-    tier: "pro",
+    tier: "free",
     accentColor: "#94A3B8",
     previewGradient: "linear-gradient(135deg, #F8FAFC 0%, #64748B 100%)",
     renderer: "native",
@@ -543,7 +543,7 @@ export const MASTER_EFFECTS_CATALOG: TypographyEffect[] = [
     name: "Polished Imperial Gold",
     tagline: "Warm reflective gold with dual bronze bevel inner shadows",
     category: "Metallic",
-    tier: "pro",
+    tier: "free",
     accentColor: "#F59E0B",
     previewGradient: "linear-gradient(135deg, #FEF08A 0%, #B45309 100%)",
     renderer: "native",
@@ -670,4 +670,82 @@ export const MASTER_EFFECTS_CATALOG: TypographyEffect[] = [
       },
     ],
   },
+
+  // ─── 6. CLAYMORPHISM & PUFFY 3D ───
+  {
+    id: "clay-bubble",
+    name: "Bubblegum Clay 3D",
+    tagline: "Soft tactile marshmallow 3D clay with pillowy highlights and float shadow",
+    category: "Clay",
+    tier: "free",
+    accentColor: "#F472B6",
+    previewGradient: "linear-gradient(135deg, #FDF2F8 0%, #F472B6 100%)",
+    renderer: "native",
+    parameters: [
+      {
+        id: "frontColor",
+        label: "Clay Base Color",
+        type: "color",
+        defaultValue: "#F472B6",
+        tab: "color",
+      },
+      {
+        id: "highlightColor",
+        label: "Pillow Specular",
+        type: "color",
+        defaultValue: "#FFFFFF",
+        tab: "color",
+      },
+      {
+        id: "shadowColor",
+        label: "Soft Underside Shade",
+        type: "color",
+        defaultValue: "#BE185D",
+        tab: "color",
+      },
+    ],
+  },
+
+  // ─── 7. RETRO SUNSET RIBBON ───
+  {
+    id: "retro-ribbon",
+    name: "70s Sunset Ribbon",
+    tagline: "Vintage layered 3D extrusion with warm amber, flame red, and midnight navy cast",
+    category: "Retro",
+    tier: "free",
+    accentColor: "#F59E0B",
+    previewGradient: "linear-gradient(135deg, #FEF3C7 0%, #DC2626 50%, #1E3A8A 100%)",
+    renderer: "native",
+    parameters: [
+      {
+        id: "frontColor",
+        label: "Face Cream Tone",
+        type: "color",
+        defaultValue: "#FEF3C7",
+        tab: "color",
+      },
+    ],
+  },
+
+  // ─── 8. HOLOGRAPHIC IRIDESCENT ───
+  {
+    id: "holo-iridescent",
+    name: "Holographic Sheen",
+    tagline: "Cosmic iridescent pearlescent text with dual cyan-violet chromatic glow",
+    category: "Glow",
+    tier: "free",
+    accentColor: "#A855F7",
+    previewGradient: "linear-gradient(135deg, #C084FC 0%, #38BDF8 100%)",
+    renderer: "native",
+    parameters: [
+      {
+        id: "frontColor",
+        label: "Holo Core",
+        type: "color",
+        defaultValue: "#FAF5FF",
+        tab: "color",
+      },
+    ],
+  },
 ];
+

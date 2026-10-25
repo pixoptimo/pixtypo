@@ -603,6 +603,208 @@ export function getEffectSpecifications(
     };
   }
 
+  // ─────────────────────────────────────────────────────────────
+  // 7. RETRO SUNSET RIBBON (Stacked 70s stripes)
+  // ─────────────────────────────────────────────────────────────
+  if (effectId.includes("retro") || effectId.includes("ribbon")) {
+    const frontColor = String(values.frontColor ?? "#FEF3C7");
+    const cssShadows = [
+      `2px 2px 0px #F59E0B`,
+      `4px 4px 0px #DC2626`,
+      `6px 6px 0px #1E3A8A`,
+      `8px 8px 12px rgba(30, 58, 138, 0.4)`,
+    ];
+
+    const figmaEffects: FigmaEffectDefinition["effects"] = [
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#F59E0B"), a: 1.0 },
+        offset: { x: 2 * scale, y: 2 * scale },
+        radius: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#DC2626"), a: 1.0 },
+        offset: { x: 4 * scale, y: 4 * scale },
+        radius: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#1E3A8A"), a: 1.0 },
+        offset: { x: 6 * scale, y: 6 * scale },
+        radius: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#1E3A8A"), a: 0.4 },
+        offset: { x: 8 * scale, y: 8 * scale },
+        radius: 12 * scale,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+    ];
+
+    return {
+      css: {
+        color: frontColor,
+        textShadow: cssShadows.join(", "),
+      },
+      figma: {
+        fills: [{ type: "SOLID", color: hexToFigmaRgb(frontColor), opacity: 1.0 }],
+        strokes: [],
+        strokeWeight: 0,
+        strokeAlign: "CENTER",
+        effects: figmaEffects,
+      },
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 8. CLAYMORPHISM & PUFFY 3D (Bubblegum clay, marshmallow)
+  // ─────────────────────────────────────────────────────────────
+  if (effectId.includes("clay") || effectId.includes("bubble") || effectId.includes("puffy")) {
+    const frontColor = String(values.frontColor ?? "#F472B6");
+    const highlightColor = String(values.highlightColor ?? "#FFFFFF");
+    const shadowColor = String(values.shadowColor ?? "#BE185D");
+
+    const cssShadows: string[] = [
+      `-2px -2px 4px rgba(255,255,255,0.85)`,
+      `2px 4px 6px ${shadowColor}88`,
+      `0px 10px 18px rgba(190, 24, 93, 0.35)`,
+    ];
+
+    const figmaEffects: FigmaEffectDefinition["effects"] = [
+      {
+        type: "INNER_SHADOW",
+        color: { ...hexToFigmaRgb(highlightColor), a: 0.9 },
+        offset: { x: -3 * scale, y: -3 * scale },
+        radius: 6 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "INNER_SHADOW",
+        color: { ...hexToFigmaRgb(shadowColor), a: 0.65 },
+        offset: { x: 3 * scale, y: 5 * scale },
+        radius: 8 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb(shadowColor), a: 0.35 },
+        offset: { x: 0, y: 10 * scale },
+        radius: 18 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { r: 0.05, g: 0.08, b: 0.15, a: 0.15 },
+        offset: { x: 0, y: 4 * scale },
+        radius: 6 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+    ];
+
+    return {
+      css: {
+        color: frontColor,
+        textShadow: cssShadows.join(", "),
+      },
+      figma: {
+        fills: [{ type: "SOLID", color: hexToFigmaRgb(frontColor), opacity: 1.0 }],
+        strokes: [],
+        strokeWeight: 0,
+        strokeAlign: "CENTER",
+        effects: figmaEffects,
+      },
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 9. HOLOGRAPHIC & IRIDESCENT
+  // ─────────────────────────────────────────────────────────────
+  if (effectId.includes("holo") || effectId.includes("iridescent")) {
+    const frontColor = "#FAF5FF";
+    const cssShadows = [
+      `0 0 6px #C084FC`,
+      `0 0 14px #38BDF8`,
+      `0 0 24px rgba(192, 132, 252, 0.5)`,
+      `0 4px 12px rgba(15, 23, 42, 0.4)`,
+    ];
+
+    const figmaEffects: FigmaEffectDefinition["effects"] = [
+      {
+        type: "INNER_SHADOW",
+        color: { ...hexToFigmaRgb("#38BDF8"), a: 0.8 },
+        offset: { x: -2 * scale, y: -2 * scale },
+        radius: 4 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "INNER_SHADOW",
+        color: { ...hexToFigmaRgb("#C084FC"), a: 0.9 },
+        offset: { x: 2 * scale, y: 2 * scale },
+        radius: 5 * scale,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#C084FC"), a: 0.7 },
+        offset: { x: 0, y: 0 },
+        radius: 8 * scale,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { ...hexToFigmaRgb("#38BDF8"), a: 0.6 },
+        offset: { x: 0, y: 2 * scale },
+        radius: 16 * scale,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+      {
+        type: "DROP_SHADOW",
+        color: { r: 0.05, g: 0.08, b: 0.15, a: 0.4 },
+        offset: { x: 0, y: 6 * scale },
+        radius: 12 * scale,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+    ];
+
+    return {
+      css: {
+        color: frontColor,
+        textShadow: cssShadows.join(", "),
+      },
+      figma: {
+        fills: [{ type: "SOLID", color: hexToFigmaRgb(frontColor), opacity: 1.0 }],
+        strokes: [{ type: "SOLID", color: hexToFigmaRgb("#E9D5FF"), opacity: 0.8 }],
+        strokeWeight: 1,
+        strokeAlign: "CENTER",
+        effects: figmaEffects,
+      },
+    };
+  }
+
   // Default clean shadow fallback
   const frontColor = String(values.frontColor ?? "#FFFFFF");
   const shadowColor = String(values.shadowColor ?? "#0F172A");

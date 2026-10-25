@@ -32,7 +32,6 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<EffectCategory>("All");
   const [sortOption, setSortOption] = useState<SortOption>("recommended");
-  const [showProModal, setShowProModal] = useState(false);
 
   // Derive categories list
   const categories: EffectCategory[] = [
@@ -40,9 +39,11 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
     "3D",
     "Glass",
     "Metallic",
+    "Clay",
     "Emboss",
     "Glow",
     "Pop",
+    "Retro",
   ];
 
   // Filter & sort effects
@@ -72,12 +73,6 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       case "az":
         result.sort((a, b) => a.name.localeCompare(b.name));
         break;
-      case "free":
-        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "free" ? -1 : 1));
-        break;
-      case "pro":
-        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "pro" ? -1 : 1));
-        break;
       case "newest":
       case "recommended":
       default:
@@ -99,7 +94,6 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       <Header
         theme={theme}
         onToggleTheme={onToggleTheme}
-        onOpenProModal={() => setShowProModal(true)}
         onClosePlugin={onClosePlugin}
       />
 
@@ -193,28 +187,6 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
         </div>
       )}
 
-      {/* Optional Pro Modal */}
-      {showProModal && (
-        <div className="pro-modal-overlay" onClick={() => setShowProModal(false)}>
-          <div className="pro-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="pro-modal-crown">👑</div>
-            <h3 className="pro-modal-title">Upgrade to PixTypo Pro</h3>
-            <p className="pro-modal-desc">
-              Unlock advanced typography styles including Neon, Retro ribbons, Chrome, Glass,
-              and unlimited high-resolution rendering.
-            </p>
-            <div className="pro-modal-features">
-              <div>✦ All Pro Typography Effects</div>
-              <div>✦ Advanced Lighting & Materials</div>
-              <div>✦ Free Lifetime Updates</div>
-            </div>
-            <button className="pro-modal-cta" onClick={() => setShowProModal(false)}>
-              Get Pro Access
-            </button>
-          </div>
-        </div>
-      )}
-
       <style>{`
         .browser-screen {
           width: 100%;
@@ -302,89 +274,6 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
 
         .reset-filters-btn:hover {
           background: var(--bg-surface-hover);
-        }
-
-        /* Pro Modal */
-        .pro-modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(15, 23, 42, 0.6);
-          backdrop-filter: blur(4px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 100;
-          padding: 20px;
-        }
-
-        .pro-modal-box {
-          background: var(--bg-card);
-          border: 1px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 24px;
-          max-width: 320px;
-          text-align: center;
-          box-shadow: var(--shadow-lg);
-          animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes modalPop {
-          from {
-            transform: scale(0.95);
-            opacity: 0;
-          }
-          to {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-
-        .pro-modal-crown {
-          font-size: 32px;
-          margin-bottom: 8px;
-        }
-
-        .pro-modal-title {
-          font-size: 18px;
-          font-weight: 800;
-          color: var(--text-main);
-          letter-spacing: -0.02em;
-        }
-
-        .pro-modal-desc {
-          font-size: 12px;
-          color: var(--text-muted);
-          margin-top: 6px;
-          line-height: 1.4;
-        }
-
-        .pro-modal-features {
-          margin: 16px 0;
-          text-align: left;
-          background: var(--bg-surface-subtle);
-          padding: 10px 14px;
-          border-radius: var(--radius-md);
-          font-size: 12px;
-          font-weight: 500;
-          color: var(--text-secondary);
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
-        .pro-modal-cta {
-          width: 100%;
-          padding: 10px;
-          border-radius: var(--radius-md);
-          background: var(--brand-pro-gradient);
-          color: #FFFFFF;
-          font-weight: 700;
-          font-size: 13px;
-          cursor: pointer;
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
         }
 
         /* Bottom Active Effect Bar */
