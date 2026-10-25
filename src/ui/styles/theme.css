@@ -1,0 +1,76 @@
+:root {
+  /* Brand colors */
+  --brand-primary: #6366F1;
+  --brand-primary-hover: #4F46E5;
+  --brand-primary-active: #4338CA;
+  --brand-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+  --brand-pro-gradient: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%);
+
+  /* Light Theme (Default) */
+  --bg-app: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-surface-subtle: #F1F5F9;
+  --bg-surface-hover: #F8FAFC;
+  --bg-input: #FFFFFF;
+
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --border-light: #E2E8F0;
+  --border-subtle: #F1F5F9;
+  --border-focus: #6366F1;
+
+  --badge-free-bg: #DCFCE7;
+  --badge-free-text: #15803D;
+  --badge-pro-bg: #6366F1;
+  --badge-pro-text: #FFFFFF;
+
+  --slider-track: #E2E8F0;
+  --slider-fill: #6366F1;
+  --slider-thumb: #6366F1;
+  --slider-thumb-ring: #FFFFFF;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-card-hover: 0 12px 24px -4px rgba(99, 102, 241, 0.12);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0B0F19;
+  --bg-card: #151D2F;
+  --bg-surface-subtle: #1E293B;
+  --bg-surface-hover: #26334D;
+  --bg-input: #1E293B;
+
+  --text-main: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #64748B;
+  --text-inverse: #0F172A;
+
+  --border-light: #243048;
+  --border-subtle: #1E293B;
+  --border-focus: #818CF8;
+
+  --badge-free-bg: rgba(34, 197, 94, 0.15);
+  --badge-free-text: #4ADE80;
+  --badge-pro-bg: #6366F1;
+  --badge-pro-text: #FFFFFF;
+
+  --slider-track: #2D3B55;
+  --slider-fill: #818CF8;
+  --slider-thumb: #818CF8;
+  --slider-thumb-ring: #151D2F;
+
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 12px 24px -4px rgba(99, 102, 241, 0.25);
+}
