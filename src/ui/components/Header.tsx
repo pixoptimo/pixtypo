@@ -1,43 +1,55 @@
 import React from "react";
 import { Sun, Moon, X } from "lucide-react";
+import { PixtypoIcon, PixtypoWordmark } from "./PixtypoLogo";
 
 interface HeaderProps {
   theme: "light" | "dark";
+  isStandalone?: boolean;
   onToggleTheme: () => void;
   onClosePlugin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   theme,
+  isStandalone = false,
   onToggleTheme,
   onClosePlugin,
 }) => {
   return (
     <header className="plugin-header">
-      {/* Top Window Bar */}
-      <div className="window-bar">
-        <div className="brand-badge">
-          <div className="logo-icon">T</div>
-          <span className="window-title">PixTypo</span>
+      {/* Top Window Bar (shown only in standalone browser preview; Figma provides native chrome) */}
+      {isStandalone && (
+        <div className="window-bar">
+          <div className="brand-badge">
+            <div className="logo-icon">
+              <PixtypoIcon height={13} letterFill="#FFFFFF" />
+            </div>
+            <span className="window-title">Pixtypo</span>
+          </div>
+          <button
+            className="window-close-btn"
+            onClick={onClosePlugin}
+            aria-label="Close Plugin"
+            title="Close"
+            type="button"
+          >
+            <X size={15} />
+          </button>
         </div>
-        <button
-          className="window-close-btn"
-          onClick={onClosePlugin}
-          aria-label="Close Plugin"
-          title="Close"
-          type="button"
-        >
-          <X size={15} />
-        </button>
-      </div>
+      )}
 
       {/* Hero Header Row */}
       <div className="hero-header-row">
-        <div>
-          <h1 className="brand-title">
-            Pix<span className="brand-title-accent">Typo</span>
-          </h1>
-          <p className="brand-tagline">Beautiful Typography Effects for Figma</p>
+        <div className="brand-lockup">
+          <div className="brand-icon-badge" aria-hidden="true">
+            <PixtypoIcon height={18} letterFill="#FFFFFF" />
+          </div>
+          <div className="brand-text-col">
+            <h1 className="brand-title">
+              <PixtypoWordmark height={21} className="brand-wordmark-svg" />
+            </h1>
+            <p className="brand-tagline">Beautiful Typography Effects for Figma</p>
+          </div>
         </div>
 
         <div className="header-actions">
@@ -61,10 +73,10 @@ export const Header: React.FC<HeaderProps> = ({
 
       <style>{`
         .plugin-header {
-          padding: 12px 16px 8px 16px;
+          padding: 12px 16px 10px 16px;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 10px;
           border-bottom: 1px solid var(--border-subtle);
         }
 
@@ -81,17 +93,20 @@ export const Header: React.FC<HeaderProps> = ({
         }
 
         .logo-icon {
-          width: 22px;
-          height: 22px;
-          background: #6366F1;
-          color: #FFFFFF;
+          width: 24px;
+          height: 24px;
+          padding: 3px;
+          background: #111111;
           border-radius: 6px;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-weight: 800;
-          font-size: 13px;
-          box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
+          flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .logo-icon {
+          background: #1E293B;
+          border: 1px solid var(--border-light);
         }
 
         .window-title {
@@ -123,26 +138,55 @@ export const Header: React.FC<HeaderProps> = ({
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 12px;
+        }
+
+        .brand-lockup {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .brand-icon-badge {
+          width: 34px;
+          height: 34px;
+          border-radius: 9px;
+          background: #111111;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 2px 6px rgba(17, 17, 17, 0.16);
+        }
+
+        [data-theme="dark"] .brand-icon-badge {
+          background: #1E293B;
+          border: 1px solid var(--border-light);
+        }
+
+        .brand-text-col {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
         }
 
         .brand-title {
-          font-size: 20px;
-          font-weight: 800;
+          display: flex;
+          align-items: center;
+          line-height: 1;
           color: var(--text-main);
-          letter-spacing: -0.02em;
-          line-height: 1.1;
         }
 
-        .brand-title-accent {
-          background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+        .brand-wordmark-svg {
+          display: block;
+          color: var(--text-main);
         }
 
         .brand-tagline {
           font-size: 11px;
           color: var(--text-muted);
-          margin-top: 2px;
+          margin-top: 4px;
         }
 
         .header-actions {

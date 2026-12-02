@@ -1,6 +1,6 @@
 import React from "react";
 import { TextSelectionInfo } from "../../shared/types/selection";
-import { Type, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 interface SelectedTextCardProps {
   selection: TextSelectionInfo;
@@ -76,7 +76,7 @@ export const SelectedTextCard: React.FC<SelectedTextCardProps> = ({ selection })
       <div className="selection-meta">
         <span className="selection-label">Selected Text</span>
         <h2 className="selection-characters" title={selection.characters}>
-          {selection.characters || "Hello World"}
+          {selection.characters || "(Empty text layer)"}
         </h2>
         <div className="selection-font-info">
           <span>{selection.fontFamily || "Inter"}</span>

@@ -13,7 +13,8 @@ interface BrowserScreenProps {
   selection: TextSelectionInfo;
   theme: "light" | "dark";
   appliedEffectId?: string | null;
-  notificationMsg?: string | null;
+  toast?: { message: string; isError?: boolean } | null;
+  isStandalone?: boolean;
   onToggleTheme: () => void;
   onSelectEffect: (effect: TypographyEffect) => void;
   onClosePlugin?: () => void;
@@ -24,7 +25,8 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   selection,
   theme,
   appliedEffectId,
-  notificationMsg,
+  toast,
+  isStandalone = false,
   onToggleTheme,
   onSelectEffect,
   onClosePlugin,
@@ -71,10 +73,12 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
 
     // Sorting
     switch (sortOption) {
+      case "popular":
+        result.sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
+        break;
       case "az":
         result.sort((a, b) => a.name.localeCompare(b.name));
         break;
-      case "newest":
       case "recommended":
       default:
         // Keep default curated priority order (01 to 12)
@@ -94,6 +98,7 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       {/* 1. Header */}
       <Header
         theme={theme}
+        isStandalone={isStandalone}
         onToggleTheme={onToggleTheme}
         onClosePlugin={onClosePlugin}
       />
@@ -160,6 +165,17 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
             </div>
           )}
         </div>
+
+        {filteredEffects.length > 0 && (
+          <div className="scroll-end-note">
+            <span className="scroll-end-divider" aria-hidden="true" />
+            <span className="scroll-end-label">
+              <span className="scroll-end-spark" aria-hidden="true">✦</span>
+              More curated designs coming soon
+            </span>
+            <span className="scroll-end-divider" aria-hidden="true" />
+          </div>
+        )}
       </div>
 
       {/* Active Effect Bar if applied */}
@@ -184,9 +200,11 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       <Footer />
 
       {/* Toast Notification */}
-      {notificationMsg && (
-        <div className="applied-toast-notification">
-          <span>✨ {notificationMsg}</span>
+      {toast && (
+        <div className={`applied-toast-notification ${toast.isError ? "is-error" : ""}`}>
+          <span>
+            {toast.isError ? "⚠️" : "✨"} {toast.message}
+          </span>
         </div>
       )}
 
@@ -279,6 +297,37 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
           background: var(--bg-surface-hover);
         }
 
+        .scroll-end-note {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 18px 16px 4px 16px;
+          user-select: none;
+        }
+
+        .scroll-end-divider {
+          flex: 1;
+          height: 1px;
+          background: var(--border-light);
+          opacity: 0.8;
+        }
+
+        .scroll-end-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: var(--text-muted);
+          letter-spacing: 0.01em;
+          white-space: nowrap;
+        }
+
+        .scroll-end-spark {
+          color: var(--brand-primary);
+          font-size: 10px;
+        }
+
         /* Bottom Active Effect Bar */
         .bottom-active-bar {
           background: var(--bg-card);
@@ -358,6 +407,10 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
           animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
           pointer-events: none;
           white-space: nowrap;
+        }
+
+        .applied-toast-notification.is-error {
+          background: #DC2626;
         }
 
         @keyframes toastSlideUp {

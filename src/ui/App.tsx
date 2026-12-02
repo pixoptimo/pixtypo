@@ -1,20 +1,69 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { BrowserScreen } from "./screens/BrowserScreen";
 import { EFFECTS_REGISTRY } from "../core/effects/registry";
 import { TypographyEffect, EffectValues } from "../shared/types/effect";
 import { TextSelectionInfo, DEFAULT_MOCK_SELECTION } from "../shared/types/selection";
 import { UIMessage, PluginMessage } from "../shared/types/messages";
 
+const EMPTY_SELECTION: TextSelectionInfo = {
+  hasSelection: false,
+  isValidText: false,
+  characters: "",
+  fontFamily: "",
+  fontStyle: "",
+  fontSize: 0,
+  lettermark: "Ag",
+};
+
+function detectFigmaDarkTheme(): boolean {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("figma-dark");
+}
+
 export const App: React.FC = () => {
+  const isStandalone = typeof window !== "undefined" && window.self === window.top;
+
   const [appliedEffectId, setAppliedEffectId] = useState<string | null>(null);
-  const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
-  const [selection, setSelection] = useState<TextSelectionInfo>(DEFAULT_MOCK_SELECTION);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [toast, setToast] = useState<{ message: string; isError?: boolean } | null>(null);
+  const [selection, setSelection] = useState<TextSelectionInfo>(
+    isStandalone ? DEFAULT_MOCK_SELECTION : EMPTY_SELECTION
+  );
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    !isStandalone && detectFigmaDarkTheme() ? "dark" : "light"
+  );
+
+  const toastTimerRef = useRef<number | null>(null);
+  const pendingEffectRef = useRef<{ id: string; name: string } | null>(null);
+
+  const showToast = useCallback((message: string, isError = false) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, isError });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 3200);
+  }, []);
 
   // Sync theme token with DOM
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  // Follow Figma's live theme class changes when running inside Figma
+  useEffect(() => {
+    if (isStandalone || typeof MutationObserver === "undefined") return;
+
+    const observer = new MutationObserver(() => {
+      setTheme(detectFigmaDarkTheme() ? "dark" : "light");
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, [isStandalone]);
 
   // Listen for Figma Plugin messages
   useEffect(() => {
@@ -29,11 +78,19 @@ export const App: React.FC = () => {
         case "THEME_CHANGED":
           setTheme(pluginMessage.payload.theme);
           break;
-        case "APPLY_SUCCESS":
-          // Notified through toast
+        case "APPLY_SUCCESS": {
+          const confirmedId = pluginMessage.payload.effectId ?? pendingEffectRef.current?.id ?? null;
+          const fallbackName = pendingEffectRef.current?.name ?? "style";
+          pendingEffectRef.current = null;
+          if (confirmedId) {
+            setAppliedEffectId(confirmedId);
+          }
+          showToast(pluginMessage.payload.message || `Applied "${fallbackName}" to text!`);
           break;
+        }
         case "APPLY_ERROR":
-          alert(`Could not apply effect: ${pluginMessage.payload.error}`);
+          pendingEffectRef.current = null;
+          showToast(pluginMessage.payload.error || "Could not apply effect.", true);
           break;
       }
     };
@@ -45,13 +102,16 @@ export const App: React.FC = () => {
 
     return () => {
       window.removeEventListener("message", handleMessage);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
-  }, []);
+  }, [showToast]);
 
   const sendToFigma = (message: UIMessage) => {
-    if (typeof parent !== "undefined" && parent.postMessage) {
+    if (typeof parent !== "undefined" && parent !== window && parent.postMessage) {
       parent.postMessage({ pluginMessage: message }, "*");
-    } else {
+    } else if (isStandalone) {
       console.log("[PixTypo Dev Mode] Sent to Figma:", message);
     }
   };
@@ -73,20 +133,24 @@ export const App: React.FC = () => {
       return;
     }
 
+    if (!isStandalone && !selection.isValidText) {
+      showToast("Please select a text layer in Figma first.", true);
+      return;
+    }
+
     // Extract curated default values
     const defaultValues: EffectValues = {};
     for (const param of effect.parameters) {
       defaultValues[param.id] = param.defaultValue;
     }
 
-    setAppliedEffectId(effect.id);
-    setNotificationMsg(`Applied "${effect.name}" to text!`);
+    if (isStandalone) {
+      setAppliedEffectId(effect.id);
+      showToast(`Applied "${effect.name}" to text!`);
+      return;
+    }
 
-    // Auto-dismiss notification after 3.2s
-    setTimeout(() => {
-      setNotificationMsg((prev) => (prev?.includes(effect.name) ? null : prev));
-    }, 3200);
-
+    pendingEffectRef.current = { id: effect.id, name: effect.name };
     handleApplyEffect(effect.id, defaultValues);
   };
 
@@ -98,8 +162,6 @@ export const App: React.FC = () => {
     sendToFigma({ type: "CLOSE_PLUGIN" });
   };
 
-  const isStandalone = typeof window !== "undefined" && window.self === window.top;
-
   return (
     <div className={`pixtypo-outer-viewport ${isStandalone ? "is-standalone" : ""}`}>
       <div className="pixtypo-app-root">
@@ -108,7 +170,8 @@ export const App: React.FC = () => {
           selection={selection}
           theme={theme}
           appliedEffectId={appliedEffectId}
-          notificationMsg={notificationMsg}
+          toast={toast}
+          isStandalone={isStandalone}
           onToggleTheme={handleToggleTheme}
           onSelectEffect={handleSelectEffect}
           onClosePlugin={handleClosePlugin}
@@ -145,6 +208,14 @@ export const App: React.FC = () => {
           border-radius: 16px;
           border: 1px solid var(--border-light);
           box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+        }
+
+        .pixtypo-outer-viewport:not(.is-standalone) .pixtypo-app-root {
+          max-width: 100%;
+          max-height: 100%;
+          border-radius: 0;
+          border: none;
+          box-shadow: none;
         }
 
         @media (max-width: 480px) {

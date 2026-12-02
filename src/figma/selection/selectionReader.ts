@@ -41,7 +41,7 @@ export function readCurrentSelection(): TextSelectionInfo {
 
   // Node is a TextNode
   const textNode = node as TextNode;
-  const characters = textNode.characters || "Hello World";
+  const characters = textNode.characters;
   const lettermark = characters.trim().slice(0, 2) || "Ag";
 
   let fontFamily = "Inter";

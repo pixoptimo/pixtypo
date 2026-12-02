@@ -26,12 +26,12 @@ export interface CompiledFigmaStyle {
 
 export function getGradientTransformForAngle(angleDeg: number): [[number, number, number], [number, number, number]] {
   const rad = (angleDeg * Math.PI) / 180;
-  const cos = Math.cos(rad);
-  const sin = Math.sin(rad);
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
 
   return [
-    [cos, -sin, 0.5 - 0.5 * (cos - sin)],
-    [sin, cos, 0.5 - 0.5 * (sin + cos)],
+    [dx, dy, 0.5 - 0.5 * (dx + dy)],
+    [-dy, dx, 0.5 - 0.5 * (-dy + dx)],
   ];
 }
 
@@ -56,10 +56,9 @@ export function compileSemanticStyle(
         appearance.colorStops && appearance.colorStops[idx] !== undefined
           ? appearance.colorStops[idx] / 100
           : idx / (stopsCount - 1 || 1);
-      const alpha = appearance.opacity ?? 1.0;
       return {
         position: pos,
-        color: { ...rgb, a: alpha },
+        color: { ...rgb, a: 1.0 },
       };
     });
 
@@ -120,7 +119,6 @@ export function compileSemanticStyle(
         color: { ...hexToFigmaRgb(is.color), a: is.opacity },
         offset: { x: Math.round(is.x * scale), y: Math.round(is.y * scale) },
         radius: Math.max(1, Math.round(is.blur * scale)),
-        spread: Math.round((is.spread ?? 0) * scale),
         visible: true,
         blendMode: "NORMAL",
       });
@@ -135,7 +133,6 @@ export function compileSemanticStyle(
         color: { ...hexToFigmaRgb(ds.color), a: ds.opacity },
         offset: { x: Math.round(ds.x * scale), y: Math.round(ds.y * scale) },
         radius: Math.round(ds.blur * scale),
-        spread: Math.round((ds.spread ?? 0) * scale),
         visible: true,
         blendMode: "NORMAL",
       });
@@ -172,8 +169,6 @@ export function compileSemanticStyle(
   // Special style-specific CSS enhancements
   let cssColor = appearance.colors[0];
   let background: string | undefined = undefined;
-  let webkitBackgroundClip: string | undefined = undefined;
-  let webkitTextFillColor: string | undefined = undefined;
   let filter: string | undefined = undefined;
   let backdropFilter: string | undefined = undefined;
 
@@ -189,8 +184,6 @@ export function compileSemanticStyle(
       })
       .join(", ");
     background = `linear-gradient(${angle}deg, ${stops})`;
-    webkitBackgroundClip = "text";
-    webkitTextFillColor = "transparent";
     cssColor = "transparent";
   }
 

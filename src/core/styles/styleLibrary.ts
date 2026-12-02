@@ -456,7 +456,6 @@ export const V1_TYPOGRAPHY_STYLES: SemanticTypographyStyle[] = [
       noise: 0.05,
     },
     figmaSpecs: {
-      layerBlur: 8,
       innerShadows: [
         {
           x: 0,
@@ -469,10 +468,24 @@ export const V1_TYPOGRAPHY_STYLES: SemanticTypographyStyle[] = [
       dropShadows: [
         {
           x: 0,
-          y: 6,
-          blur: 16,
-          color: "#9B7CFF",
+          y: 0,
+          blur: 10,
+          color: "#FF6EC7",
           opacity: 0.35,
+        },
+        {
+          x: 0,
+          y: 0,
+          blur: 14,
+          color: "#5CE1FF",
+          opacity: 0.35,
+        },
+        {
+          x: 0,
+          y: 6,
+          blur: 20,
+          color: "#9B7CFF",
+          opacity: 0.3,
         },
       ],
     },
@@ -559,7 +572,6 @@ export const V1_TYPOGRAPHY_STYLES: SemanticTypographyStyle[] = [
       noise: 0.08,
     },
     figmaSpecs: {
-      layerBlur: 0.5,
       dropShadows: [
         {
           x: 1,
@@ -667,7 +679,6 @@ export const V1_TYPOGRAPHY_STYLES: SemanticTypographyStyle[] = [
       softness: 0.75,
     },
     figmaSpecs: {
-      layerBlur: 2,
       innerShadows: [
         {
           x: 0,
