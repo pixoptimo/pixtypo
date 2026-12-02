@@ -1,7 +1,7 @@
 import React from "react";
 import { Search, ChevronDown, X } from "lucide-react";
 
-export type SortOption = "recommended" | "az" | "newest" | "free" | "pro";
+export type SortOption = "recommended" | "az" | "popular";
 
 interface SearchAndSortProps {
   searchQuery: string;
@@ -47,10 +47,8 @@ export const SearchAndSort: React.FC<SearchAndSortProps> = ({
           onChange={(e) => onSortChange(e.target.value as SortOption)}
         >
           <option value="recommended">Recommended</option>
+          <option value="popular">Popular First</option>
           <option value="az">A–Z</option>
-          <option value="newest">Newest</option>
-          <option value="free">Free First</option>
-          <option value="pro">Pro First</option>
         </select>
         <ChevronDown size={14} className="sort-chevron" />
       </div>

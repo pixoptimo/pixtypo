@@ -1,13 +1,16 @@
 {
   "name": "pixtypo",
   "version": "1.0.0",
+  "author": "Pixoptimo",
+  "license": "ISC",
   "type": "module",
   "description": "PixTypo - Beautiful Typography Effects for Figma",
   "scripts": {
     "dev": "vite --config vite.config.ts",
+    "typecheck": "tsc --noEmit",
     "build:ui": "vite build --config vite.config.ts",
     "build:plugin": "vite build --config vite.config.plugin.ts",
-    "build": "npm run build:ui && npm run build:plugin",
+    "build": "npm run typecheck && npm run build:ui && npm run build:plugin",
     "preview": "vite preview --config vite.config.ts"
   },
   "dependencies": {

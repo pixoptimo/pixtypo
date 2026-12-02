@@ -1,46 +1,55 @@
 import React from "react";
-import { Sun, Moon, Crown, X } from "lucide-react";
+import { Sun, Moon, X } from "lucide-react";
+import { PixtypoIcon, PixtypoWordmark } from "./PixtypoLogo";
 
 interface HeaderProps {
   theme: "light" | "dark";
+  isStandalone?: boolean;
   onToggleTheme: () => void;
-  isPro?: boolean;
-  onOpenProModal?: () => void;
   onClosePlugin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   theme,
+  isStandalone = false,
   onToggleTheme,
-  isPro = false,
-  onOpenProModal,
   onClosePlugin,
 }) => {
   return (
     <header className="plugin-header">
-      {/* Top Window Bar */}
-      <div className="window-bar">
-        <div className="brand-badge">
-          <div className="logo-icon">T</div>
-          <span className="window-title">PixTypo</span>
+      {/* Top Window Bar (shown only in standalone browser preview; Figma provides native chrome) */}
+      {isStandalone && (
+        <div className="window-bar">
+          <div className="brand-badge">
+            <div className="logo-icon">
+              <PixtypoIcon height={13} letterFill="#FFFFFF" />
+            </div>
+            <span className="window-title">Pixtypo</span>
+          </div>
+          <button
+            className="window-close-btn"
+            onClick={onClosePlugin}
+            aria-label="Close Plugin"
+            title="Close"
+            type="button"
+          >
+            <X size={15} />
+          </button>
         </div>
-        <button
-          className="window-close-btn"
-          onClick={onClosePlugin}
-          aria-label="Close Plugin"
-          title="Close"
-        >
-          <X size={15} />
-        </button>
-      </div>
+      )}
 
       {/* Hero Header Row */}
       <div className="hero-header-row">
-        <div>
-          <h1 className="brand-title">
-            Pix<span className="brand-title-accent">Typo</span>
-          </h1>
-          <p className="brand-tagline">Beautiful Typography Effects for Figma</p>
+        <div className="brand-lockup">
+          <div className="brand-icon-badge" aria-hidden="true">
+            <PixtypoIcon height={18} letterFill="#FFFFFF" />
+          </div>
+          <div className="brand-text-col">
+            <h1 className="brand-title">
+              <PixtypoWordmark height={21} className="brand-wordmark-svg" />
+            </h1>
+            <p className="brand-tagline">Beautiful Typography Effects for Figma</p>
+          </div>
         </div>
 
         <div className="header-actions">
@@ -50,6 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onToggleTheme}
             title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
             aria-label="Toggle Theme"
+            type="button"
           >
             <span className={`theme-icon ${theme === "light" ? "active" : ""}`}>
               <Sun size={14} />
@@ -58,25 +68,15 @@ export const Header: React.FC<HeaderProps> = ({
               <Moon size={14} />
             </span>
           </button>
-
-          {/* Pro Status Button */}
-          <button
-            className={`pro-status-btn ${isPro ? "is-pro" : ""}`}
-            onClick={onOpenProModal}
-            title="PixTypo Pro"
-          >
-            <Crown size={14} className="crown-icon" />
-            <span>Pro</span>
-          </button>
         </div>
       </div>
 
       <style>{`
         .plugin-header {
-          padding: 12px 16px 8px 16px;
+          padding: 12px 16px 10px 16px;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 10px;
           border-bottom: 1px solid var(--border-subtle);
         }
 
@@ -93,35 +93,40 @@ export const Header: React.FC<HeaderProps> = ({
         }
 
         .logo-icon {
-          width: 22px;
-          height: 22px;
-          background: #6366F1;
-          color: #FFFFFF;
+          width: 24px;
+          height: 24px;
+          padding: 3px;
+          background: #111111;
           border-radius: 6px;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-weight: 800;
-          font-size: 13px;
-          box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
+          flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .logo-icon {
+          background: #1E293B;
+          border: 1px solid var(--border-light);
         }
 
         .window-title {
-          font-size: 13px;
-          font-weight: 600;
-          color: var(--text-main);
+          font-size: 12px;
+          font-weight: 700;
+          color: var(--text-secondary);
           letter-spacing: -0.01em;
         }
 
         .window-close-btn {
-          width: 26px;
-          height: 26px;
-          border-radius: 6px;
+          width: 24px;
+          height: 24px;
+          border-radius: var(--radius-sm);
           display: flex;
           align-items: center;
           justify-content: center;
           color: var(--text-muted);
-          transition: all 0.15s ease;
+          background: transparent;
+          cursor: pointer;
+          transition: background 0.15s ease, color 0.15s ease;
         }
 
         .window-close-btn:hover {
@@ -133,34 +138,61 @@ export const Header: React.FC<HeaderProps> = ({
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-top: 2px;
+          gap: 12px;
+        }
+
+        .brand-lockup {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .brand-icon-badge {
+          width: 34px;
+          height: 34px;
+          border-radius: 9px;
+          background: #111111;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 2px 6px rgba(17, 17, 17, 0.16);
+        }
+
+        [data-theme="dark"] .brand-icon-badge {
+          background: #1E293B;
+          border: 1px solid var(--border-light);
+        }
+
+        .brand-text-col {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
         }
 
         .brand-title {
-          font-size: 26px;
-          font-weight: 800;
-          line-height: 1.1;
-          letter-spacing: -0.03em;
+          display: flex;
+          align-items: center;
+          line-height: 1;
           color: var(--text-main);
         }
 
-        .brand-title-accent {
-          background: var(--brand-gradient);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+        .brand-wordmark-svg {
+          display: block;
+          color: var(--text-main);
         }
 
         .brand-tagline {
-          font-size: 12px;
+          font-size: 11px;
           color: var(--text-muted);
-          margin-top: 3px;
-          font-weight: 450;
+          margin-top: 4px;
         }
 
         .header-actions {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
         }
 
         .theme-toggle-pill {
@@ -190,34 +222,6 @@ export const Header: React.FC<HeaderProps> = ({
           background: var(--bg-card);
           color: var(--text-main);
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .pro-status-btn {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 14px;
-          border-radius: var(--radius-full);
-          background: var(--brand-pro-gradient);
-          color: #FFFFFF;
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .pro-status-btn:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
-        }
-
-        .pro-status-btn:active {
-          transform: translateY(0);
-        }
-
-        .crown-icon {
-          color: #FCD34D;
         }
       `}</style>
     </header>

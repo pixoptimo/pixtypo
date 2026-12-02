@@ -1,6 +1,5 @@
 import React from "react";
 import { TypographyEffect } from "../../shared/types/effect";
-import { Crown } from "lucide-react";
 import { getSharedEffectStyle } from "../../shared/utils/effectStyling";
 
 interface EffectCardProps {
@@ -12,15 +11,13 @@ interface EffectCardProps {
 
 export const EffectCard: React.FC<EffectCardProps> = ({
   effect,
-  lettermark = "Ag",
+  lettermark = "Hello",
   onClick,
   isApplied = false,
 }) => {
-  const isPro = effect.tier === "pro";
-
   return (
     <div
-      className={`effect-card ${isPro ? "is-pro-card" : ""} ${isApplied ? "is-applied-card" : ""}`}
+      className={`v1-effect-card ${isApplied ? "is-applied-card" : ""}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -31,44 +28,59 @@ export const EffectCard: React.FC<EffectCardProps> = ({
         }
       }}
     >
-      {/* Visual Effect Thumbnail */}
-      <div className={`effect-thumbnail effect-type-${effect.id}`}>
+      {/* Top Header Row: Index & Category Pill */}
+      <div className="card-top-row">
+        <div className="card-index-wrap">
+          <span className="card-index-pill">{effect.index}</span>
+          <h3 className="card-name" title={effect.name}>
+            {effect.name} {effect.starred ? <span className="star-badge">⭐</span> : null}
+          </h3>
+        </div>
+        <span className={`card-status-badge ${isApplied ? "badge-applied" : "badge-cat"}`}>
+          {isApplied ? "Applied ✓" : effect.category}
+        </span>
+      </div>
+
+      {/* Visual Effect Canvas (Styled to match the reference look) */}
+      <div className={`card-preview-stage stage-${effect.id}`}>
         {renderEffectThumbnail(effect, lettermark)}
       </div>
 
-      {/* Meta details */}
-      <div className="effect-card-info">
-        <div className="effect-header-line">
-          <div className="effect-name-wrap">
-            <h3 className="effect-title">{effect.name}</h3>
-          </div>
-          <span className={`effect-badge ${isApplied ? "badge-applied" : isPro ? "badge-pro" : "badge-free"}`}>
-            {isApplied ? "Applied ✓" : isPro ? <><Crown size={10} className="badge-crown" /> Pro</> : "Free"}
+      {/* Meta details & Specs */}
+      <div className="card-details">
+        <p className="card-tagline" title={effect.tagline}>
+          {effect.tagline}
+        </p>
+
+        {/* Micro Specs summary */}
+        <div className="card-specs-line">
+          <span className="spec-item font-spec">
+            {effect.weight || 700} · {effect.letterSpacing ?? -1}% track
           </span>
+          {effect.difficulty && (
+            <span className={`difficulty-tag diff-${effect.difficulty.toLowerCase()}`}>
+              {effect.difficulty}
+            </span>
+          )}
         </div>
-        <p className="effect-tagline">{effect.tagline}</p>
-        
-        {/* 1-Click Action */}
-        <div className="card-apply-row">
-          <button
-            className={`card-apply-action-btn ${isApplied ? "applied" : ""}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
-            type="button"
-          >
-            {isApplied ? "Applied ✓" : isPro ? "Unlock Pro" : "Apply"}
-          </button>
-        </div>
+
+        {/* 1-Click Action Button */}
+        <button
+          className={`card-apply-btn ${isApplied ? "applied" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClick();
+          }}
+          type="button"
+        >
+          {isApplied ? "Applied ✓" : "Apply Style"}
+        </button>
       </div>
 
       <style>{`
-        .effect-card {
+        .v1-effect-card {
           display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 10px;
+          flex-direction: column;
           background: var(--bg-card);
           border: 1px solid var(--border-light);
           border-radius: var(--radius-lg);
@@ -78,55 +90,49 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           min-width: 0;
           box-sizing: border-box;
           overflow: hidden;
+          padding: 10px;
         }
 
-        .effect-card:hover {
+        .v1-effect-card:hover {
           transform: translateY(-2px);
           border-color: var(--brand-primary);
           box-shadow: var(--shadow-card-hover);
         }
 
-        .effect-card:active {
-          transform: translateY(0);
+        .v1-effect-card.is-applied-card {
+          border-color: var(--brand-primary);
+          box-shadow: 0 0 0 1.5px var(--brand-primary), var(--shadow-md);
         }
 
-        .effect-thumbnail {
-          width: 58px;
-          height: 58px;
-          border-radius: var(--radius-md);
-          background: var(--bg-surface-subtle);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          overflow: hidden;
-          position: relative;
-        }
-
-        .effect-card-info {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-        }
-
-        .effect-header-line {
+        .card-top-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 4px;
-          min-width: 0;
+          margin-bottom: 8px;
         }
 
-        .effect-name-wrap {
+        .card-index-wrap {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          min-width: 0;
           flex: 1;
-          min-width: 0;
-          overflow: hidden;
         }
 
-        .effect-title {
-          font-size: 13px;
+        .card-index-pill {
+          font-size: 10px;
+          font-weight: 800;
+          color: var(--text-muted);
+          background: var(--bg-surface-subtle);
+          padding: 1px 5px;
+          border-radius: var(--radius-sm);
+          font-family: monospace;
+          flex-shrink: 0;
+        }
+
+        .card-name {
+          font-size: 12px;
           font-weight: 700;
           color: var(--text-main);
           letter-spacing: -0.01em;
@@ -135,25 +141,25 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           text-overflow: ellipsis;
         }
 
-        .effect-card.is-applied-card {
-          border-color: var(--brand-primary);
-          box-shadow: 0 0 0 1.5px var(--brand-primary), var(--shadow-md);
+        .star-badge {
+          font-size: 10px;
         }
 
-        .effect-badge {
+        .card-status-badge {
           display: inline-flex;
           align-items: center;
-          gap: 3px;
-          padding: 2px 7px;
+          padding: 1px 6px;
           border-radius: var(--radius-full);
-          font-size: 10px;
-          font-weight: 700;
+          font-size: 9.5px;
+          font-weight: 600;
           text-transform: capitalize;
+          flex-shrink: 0;
         }
 
-        .badge-free {
-          background: var(--badge-free-bg);
-          color: var(--badge-free-text);
+        .badge-cat {
+          background: var(--bg-surface-subtle);
+          color: var(--text-muted);
+          border: 1px solid var(--border-light);
         }
 
         .badge-applied {
@@ -166,36 +172,127 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           color: #4ADE80;
         }
 
-        .badge-pro {
-          background: var(--badge-pro-bg);
-          color: var(--badge-pro-text);
-        }
-
-        .badge-crown {
-          color: #FCD34D;
-        }
-
-        .effect-tagline {
-          font-size: 11px;
-          color: var(--text-muted);
-          margin-top: 3px;
-          line-height: 1.3;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
+        /* Preview Stage Canvas */
+        .card-preview-stage {
+          width: 100%;
+          height: 72px;
+          border-radius: var(--radius-md);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           overflow: hidden;
+          position: relative;
+          box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
         }
 
-        .card-apply-row {
+        /* Specific background atmospheres matching the prompt reference image */
+        .stage-candy-pop {
+          background: radial-gradient(circle at 50% 40%, #201738 0%, #0F0A1F 100%);
+        }
+        .stage-jelly {
+          background: radial-gradient(circle at 50% 40%, #0E1F42 0%, #070D1E 100%);
+        }
+        .stage-puffy {
+          background: radial-gradient(circle at 50% 40%, #2D1129 0%, #150613 100%);
+        }
+        .stage-sticker {
+          background: radial-gradient(circle at 50% 40%, #27272A 0%, #121215 100%);
+        }
+        .stage-soft-glass {
+          background: radial-gradient(circle at 50% 40%, #152445 0%, #0A1124 100%);
+        }
+        .stage-neon-glow {
+          background: #030712;
+        }
+        .stage-chrome {
+          background: radial-gradient(circle at 50% 40%, #1E2333 0%, #090B10 100%);
+        }
+        .stage-holographic {
+          background: radial-gradient(circle at 50% 40%, #22123D 0%, #0D0717 100%);
+        }
+        .stage-emboss {
+          background: #D1D5DB;
+        }
+        .stage-paper-print {
+          background: #EAE4D7;
+        }
+        .stage-glitch {
+          background: #080A12;
+        }
+        .stage-liquid-melt {
+          background: radial-gradient(circle at 50% 40%, #241142 0%, #0E051C 100%);
+        }
+
+        .thumb-glyph {
+          font-family: inherit;
+          font-size: 29px;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          position: relative;
+          user-select: none;
+          max-width: 95%;
+          text-align: center;
+          white-space: nowrap;
+          overflow: visible;
+        }
+
+        .card-details {
           margin-top: 8px;
           display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
 
-        .card-apply-action-btn {
-          width: 100%;
-          padding: 4px 8px;
-          border-radius: var(--radius-sm);
+        .card-tagline {
           font-size: 11px;
+          color: var(--text-muted);
+          line-height: 1.3;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .card-specs-line {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 10px;
+          color: var(--text-muted);
+          margin-top: 2px;
+        }
+
+        .spec-item {
+          font-weight: 500;
+        }
+
+        .difficulty-tag {
+          font-size: 9px;
+          font-weight: 700;
+          padding: 1px 5px;
+          border-radius: var(--radius-sm);
+        }
+
+        .diff-easy {
+          color: #10B981;
+          background: rgba(16, 185, 129, 0.12);
+        }
+
+        .diff-medium {
+          color: #F59E0B;
+          background: rgba(245, 158, 11, 0.12);
+        }
+
+        .diff-advanced {
+          color: #8B5CF6;
+          background: rgba(139, 92, 246, 0.12);
+        }
+
+        .card-apply-btn {
+          margin-top: 6px;
+          width: 100%;
+          padding: 6px 10px;
+          border-radius: var(--radius-md);
+          font-size: 11.5px;
           font-weight: 700;
           border: 1px solid var(--border-light);
           background: var(--bg-surface-subtle);
@@ -207,94 +304,22 @@ export const EffectCard: React.FC<EffectCardProps> = ({
           justify-content: center;
         }
 
-        .card-apply-action-btn:hover {
+        .card-apply-btn:hover {
           background: var(--brand-primary);
           color: #FFFFFF;
           border-color: var(--brand-primary);
         }
 
-        .card-apply-action-btn.applied {
+        .card-apply-btn.applied {
           background: #DCFCE7;
           color: #15803D;
           border-color: #86EFAC;
         }
 
-        [data-theme="dark"] .card-apply-action-btn.applied {
+        [data-theme="dark"] .card-apply-btn.applied {
           background: rgba(34, 197, 94, 0.2);
           color: #4ADE80;
           border-color: rgba(34, 197, 94, 0.3);
-        }
-
-        /* Thumbnail Art Styling */
-        .thumb-glyph {
-          font-family: inherit;
-          font-size: 34px;
-          font-weight: 900;
-          line-height: 1;
-          letter-spacing: -0.04em;
-          position: relative;
-          user-select: none;
-        }
-
-        /* 3D Thumbnail */
-        .thumb-3d {
-          color: #60A5FA;
-          text-shadow:
-            1px 1px 0 #3B82F6,
-            2px 2px 0 #2563EB,
-            3px 3px 0 #1D4ED8,
-            4px 4px 0 #1E40AF,
-            5px 5px 8px rgba(30, 64, 175, 0.45);
-        }
-
-        /* Shadow Thumbnail */
-        .thumb-shadow {
-          color: #FFFFFF;
-          text-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.1),
-            4px 8px 12px rgba(15, 23, 42, 0.7);
-        }
-
-        /* Outline Thumbnail */
-        .thumb-outline {
-          color: #FFFFFF;
-          -webkit-text-stroke: 1.5px #0F172A;
-          text-shadow: 0 0 0 #0F172A;
-        }
-
-        /* Neon Thumbnail */
-        .thumb-neon {
-          color: #FDF2F8;
-          text-shadow:
-            0 0 4px #F472B6,
-            0 0 10px #EC4899,
-            0 0 20px #DB2777,
-            0 0 35px #BE185D;
-        }
-
-        /* Sticker Thumbnail */
-        .thumb-sticker {
-          color: #F59E0B;
-          filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
-          text-shadow:
-            -2px -2px 0 #FFFFFF,
-             2px -2px 0 #FFFFFF,
-            -2px  2px 0 #FFFFFF,
-             2px  2px 0 #FFFFFF,
-            -3px -3px 0 #0F172A,
-             3px -3px 0 #0F172A,
-            -3px  3px 0 #0F172A,
-             3px  3px 0 #0F172A;
-        }
-
-        /* Retro Thumbnail */
-        .thumb-retro {
-          color: #FEF3C7;
-          text-shadow:
-            2px 2px 0 #F59E0B,
-            4px 4px 0 #DC2626,
-            6px 6px 0 #1E3A8A,
-            8px 8px 10px rgba(30, 58, 138, 0.35);
         }
       `}</style>
     </div>
@@ -302,28 +327,29 @@ export const EffectCard: React.FC<EffectCardProps> = ({
 };
 
 function renderEffectThumbnail(effect: TypographyEffect, glyph: string) {
-  // Extract default values for this effect
-  const defaultValues: Record<string, any> = {};
-  for (const param of effect.parameters) {
-    defaultValues[param.id] = param.defaultValue;
+  const sampleText = glyph && glyph.length > 0 && glyph.length <= 6 ? glyph : "Hello";
+  const computed = getSharedEffectStyle(effect.id, {}, 0.75);
+
+  const styleObj: React.CSSProperties = {
+    fontWeight: effect.weight || 800,
+    letterSpacing: `${(effect.letterSpacing ?? -1) * 0.015}em`,
+    color: computed.color,
+    WebkitTextStroke: computed.WebkitTextStroke || "none",
+    paintOrder: (computed.paintOrder as any) || "normal",
+    textShadow: computed.textShadow || "none",
+    filter: computed.filter || "none",
+    backdropFilter: computed.backdropFilter || "none",
+  };
+
+  if (computed.backgroundColor) {
+    styleObj.backgroundImage = computed.backgroundColor;
+    styleObj.WebkitBackgroundClip = "text";
+    (styleObj as any).WebkitTextFillColor = "transparent";
   }
 
-  // Use shared styling with scale 0.65 to fit 34px glyph in 68px box
-  const computed = getSharedEffectStyle(effect.id, defaultValues, 0.65);
-
   return (
-    <span
-      className="thumb-glyph"
-      style={{
-        color: computed.color,
-        WebkitTextStroke: computed.WebkitTextStroke || "none",
-        paintOrder: (computed.paintOrder as any) || "normal",
-        textShadow: computed.textShadow || "none",
-        filter: computed.filter || "none",
-      }}
-    >
-      {glyph}
+    <span className="thumb-glyph" style={styleObj}>
+      {sampleText}
     </span>
   );
 }
-

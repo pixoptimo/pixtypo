@@ -17,6 +17,6 @@ export type UIMessage =
 
 export type PluginMessage =
   | { type: "SELECTION_CHANGED"; payload: TextSelectionInfo }
-  | { type: "APPLY_SUCCESS"; payload: { message: string; nodeId?: string } }
+  | { type: "APPLY_SUCCESS"; payload: { message: string; nodeId?: string; effectId?: string } }
   | { type: "APPLY_ERROR"; payload: { error: string } }
   | { type: "THEME_CHANGED"; payload: { theme: "light" | "dark" } };

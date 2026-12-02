@@ -13,7 +13,8 @@ interface BrowserScreenProps {
   selection: TextSelectionInfo;
   theme: "light" | "dark";
   appliedEffectId?: string | null;
-  notificationMsg?: string | null;
+  toast?: { message: string; isError?: boolean } | null;
+  isStandalone?: boolean;
   onToggleTheme: () => void;
   onSelectEffect: (effect: TypographyEffect) => void;
   onClosePlugin?: () => void;
@@ -24,7 +25,8 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   selection,
   theme,
   appliedEffectId,
-  notificationMsg,
+  toast,
+  isStandalone = false,
   onToggleTheme,
   onSelectEffect,
   onClosePlugin,
@@ -32,17 +34,17 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<EffectCategory>("All");
   const [sortOption, setSortOption] = useState<SortOption>("recommended");
-  const [showProModal, setShowProModal] = useState(false);
 
   // Derive categories list
   const categories: EffectCategory[] = [
     "All",
-    "3D",
+    "Popular",
     "Glass",
-    "Metallic",
-    "Emboss",
+    "3D",
     "Glow",
-    "Pop",
+    "Metallic",
+    "Graphic",
+    "Editorial",
   ];
 
   // Filter & sort effects
@@ -61,7 +63,9 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
     }
 
     // Category filter
-    if (activeCategory !== "All") {
+    if (activeCategory === "Popular") {
+      result = result.filter((e) => e.starred);
+    } else if (activeCategory !== "All") {
       result = result.filter(
         (e) => e.category.toLowerCase() === activeCategory.toLowerCase()
       );
@@ -69,19 +73,15 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
 
     // Sorting
     switch (sortOption) {
+      case "popular":
+        result.sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
+        break;
       case "az":
         result.sort((a, b) => a.name.localeCompare(b.name));
         break;
-      case "free":
-        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "free" ? -1 : 1));
-        break;
-      case "pro":
-        result.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "pro" ? -1 : 1));
-        break;
-      case "newest":
       case "recommended":
       default:
-        // Keep default curated order
+        // Keep default curated priority order (01 to 12)
         break;
     }
 
@@ -98,8 +98,8 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       {/* 1. Header */}
       <Header
         theme={theme}
+        isStandalone={isStandalone}
         onToggleTheme={onToggleTheme}
-        onOpenProModal={() => setShowProModal(true)}
         onClosePlugin={onClosePlugin}
       />
 
@@ -128,7 +128,9 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
         {/* 5. Section Header */}
         <div className="effects-section-header">
           <h2 className="section-title">
-            {activeCategory === "3D" ? "3D Typography Options" : "Typography Effects"}
+            {activeCategory === "All"
+              ? "Typography Style Library (12)"
+              : `${activeCategory} Styles`}
           </h2>
           <span className="section-count">{filteredEffects.length} styles</span>
         </div>
@@ -139,7 +141,7 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
             <EffectCard
               key={effect.id}
               effect={effect}
-              lettermark={selection.lettermark || "Ag"}
+              lettermark={selection.characters?.trim() || "Hello"}
               isApplied={appliedEffectId === effect.id}
               onClick={() => onSelectEffect(effect)}
             />
@@ -163,6 +165,17 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
             </div>
           )}
         </div>
+
+        {filteredEffects.length > 0 && (
+          <div className="scroll-end-note">
+            <span className="scroll-end-divider" aria-hidden="true" />
+            <span className="scroll-end-label">
+              <span className="scroll-end-spark" aria-hidden="true">✦</span>
+              More curated designs coming soon
+            </span>
+            <span className="scroll-end-divider" aria-hidden="true" />
+          </div>
+        )}
       </div>
 
       {/* Active Effect Bar if applied */}
@@ -187,31 +200,11 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
       <Footer />
 
       {/* Toast Notification */}
-      {notificationMsg && (
-        <div className="applied-toast-notification">
-          <span>✨ {notificationMsg}</span>
-        </div>
-      )}
-
-      {/* Optional Pro Modal */}
-      {showProModal && (
-        <div className="pro-modal-overlay" onClick={() => setShowProModal(false)}>
-          <div className="pro-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="pro-modal-crown">👑</div>
-            <h3 className="pro-modal-title">Upgrade to PixTypo Pro</h3>
-            <p className="pro-modal-desc">
-              Unlock advanced typography styles including Neon, Retro ribbons, Chrome, Glass,
-              and unlimited high-resolution rendering.
-            </p>
-            <div className="pro-modal-features">
-              <div>✦ All Pro Typography Effects</div>
-              <div>✦ Advanced Lighting & Materials</div>
-              <div>✦ Free Lifetime Updates</div>
-            </div>
-            <button className="pro-modal-cta" onClick={() => setShowProModal(false)}>
-              Get Pro Access
-            </button>
-          </div>
+      {toast && (
+        <div className={`applied-toast-notification ${toast.isError ? "is-error" : ""}`}>
+          <span>
+            {toast.isError ? "⚠️" : "✨"} {toast.message}
+          </span>
         </div>
       )}
 
@@ -304,87 +297,35 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
           background: var(--bg-surface-hover);
         }
 
-        /* Pro Modal */
-        .pro-modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(15, 23, 42, 0.6);
-          backdrop-filter: blur(4px);
+        .scroll-end-note {
           display: flex;
           align-items: center;
-          justify-content: center;
-          z-index: 100;
-          padding: 20px;
+          gap: 10px;
+          padding: 18px 16px 4px 16px;
+          user-select: none;
         }
 
-        .pro-modal-box {
-          background: var(--bg-card);
-          border: 1px solid var(--border-light);
-          border-radius: var(--radius-lg);
-          padding: 24px;
-          max-width: 320px;
-          text-align: center;
-          box-shadow: var(--shadow-lg);
-          animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        .scroll-end-divider {
+          flex: 1;
+          height: 1px;
+          background: var(--border-light);
+          opacity: 0.8;
         }
 
-        @keyframes modalPop {
-          from {
-            transform: scale(0.95);
-            opacity: 0;
-          }
-          to {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-
-        .pro-modal-crown {
-          font-size: 32px;
-          margin-bottom: 8px;
-        }
-
-        .pro-modal-title {
-          font-size: 18px;
-          font-weight: 800;
-          color: var(--text-main);
-          letter-spacing: -0.02em;
-        }
-
-        .pro-modal-desc {
-          font-size: 12px;
-          color: var(--text-muted);
-          margin-top: 6px;
-          line-height: 1.4;
-        }
-
-        .pro-modal-features {
-          margin: 16px 0;
-          text-align: left;
-          background: var(--bg-surface-subtle);
-          padding: 10px 14px;
-          border-radius: var(--radius-md);
-          font-size: 12px;
-          font-weight: 500;
-          color: var(--text-secondary);
-          display: flex;
-          flex-direction: column;
+        .scroll-end-label {
+          display: inline-flex;
+          align-items: center;
           gap: 6px;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: var(--text-muted);
+          letter-spacing: 0.01em;
+          white-space: nowrap;
         }
 
-        .pro-modal-cta {
-          width: 100%;
-          padding: 10px;
-          border-radius: var(--radius-md);
-          background: var(--brand-pro-gradient);
-          color: #FFFFFF;
-          font-weight: 700;
-          font-size: 13px;
-          cursor: pointer;
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        .scroll-end-spark {
+          color: var(--brand-primary);
+          font-size: 10px;
         }
 
         /* Bottom Active Effect Bar */
@@ -466,6 +407,10 @@ export const BrowserScreen: React.FC<BrowserScreenProps> = ({
           animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
           pointer-events: none;
           white-space: nowrap;
+        }
+
+        .applied-toast-notification.is-error {
+          background: #DC2626;
         }
 
         @keyframes toastSlideUp {

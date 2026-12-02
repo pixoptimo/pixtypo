@@ -1,7 +1,7 @@
 import { readCurrentSelection } from "../figma/selection/selectionReader";
 import { loadFontForNode } from "../figma/fonts/fontLoader";
 import { applyNativeEffect } from "../renderers/native/nativeRenderer";
-import { applyLayeredEffect } from "../renderers/layered/layeredRenderer";
+import { getEffectById } from "../core/effects/registry";
 import { UIMessage } from "../shared/types/messages";
 
 // Launch Figma Plugin UI window
@@ -52,12 +52,12 @@ figma.ui.onmessage = async (msg: UIMessage) => {
   }
 
   if (msg.type === "APPLY_EFFECT") {
-    const { effectId, values, targetNodeId } = msg.payload;
+    const { effectId, targetNodeId } = msg.payload;
 
     // Resolve target text node
     let targetNode: TextNode | null = null;
     if (targetNodeId) {
-      const found = figma.getNodeById(targetNodeId);
+      const found = await figma.getNodeByIdAsync(targetNodeId);
       if (found && found.type === "TEXT") {
         targetNode = found as TextNode;
       }
@@ -67,6 +67,11 @@ figma.ui.onmessage = async (msg: UIMessage) => {
       const sel = figma.currentPage.selection[0];
       if (sel.type === "TEXT") {
         targetNode = sel as TextNode;
+      } else if (sel.type === "GROUP") {
+        const textChild = sel.children.find((c) => c.type === "TEXT") as TextNode | undefined;
+        if (textChild) {
+          targetNode = textChild;
+        }
       }
     }
 
@@ -75,6 +80,15 @@ figma.ui.onmessage = async (msg: UIMessage) => {
       figma.ui.postMessage({
         type: "APPLY_ERROR",
         payload: { error: "No text layer selected." },
+      });
+      return;
+    }
+
+    if (targetNode.locked) {
+      figma.notify("Selected text layer is locked.", { error: true });
+      figma.ui.postMessage({
+        type: "APPLY_ERROR",
+        payload: { error: "Selected text layer is locked." },
       });
       return;
     }
@@ -91,12 +105,13 @@ figma.ui.onmessage = async (msg: UIMessage) => {
     }
 
     try {
-      applyNativeEffect(targetNode, effectId, values);
+      applyNativeEffect(targetNode, effectId);
 
-      figma.notify(`Applied ${effectId.toUpperCase()} effect! ✨`);
+      const styleName = getEffectById(effectId)?.name ?? effectId;
+      figma.notify(`Applied ${styleName}! ✨`);
       figma.ui.postMessage({
         type: "APPLY_SUCCESS",
-        payload: { message: "Effect applied successfully!", nodeId: targetNode.id },
+        payload: { message: `Applied "${styleName}" to text!`, nodeId: targetNode.id, effectId },
       });
 
       broadcastSelection();

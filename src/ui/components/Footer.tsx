@@ -5,27 +5,32 @@ export const Footer: React.FC = () => {
   return (
     <footer className="plugin-footer">
       <div className="footer-links-left">
-        <button
+        <a
+          href="https://www.pixoptimo.com/feedback"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Help & Feedback"
           className="footer-btn"
-          onClick={() => window.open("https://pixoptimo.com/help", "_blank")}
         >
           <HelpCircle size={14} />
           <span>Help</span>
-        </button>
-        <button
+        </a>
+        <a
+          href="https://www.pixoptimo.com/tutorials"
+          target="_blank"
+          rel="noopener noreferrer"
           className="footer-btn"
-          onClick={() => window.open("https://pixoptimo.com/tutorials", "_blank")}
         >
           <BookOpen size={14} />
           <span>Tutorials</span>
-        </button>
+        </a>
       </div>
 
       <div className="footer-links-right">
         <a
-          href="https://pixoptimo.com"
+          href="https://www.pixoptimo.com"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="branding-link"
         >
           <span>Pixoptimo</span>
@@ -56,6 +61,7 @@ export const Footer: React.FC = () => {
           align-items: center;
           gap: 5px;
           color: var(--text-secondary);
+          text-decoration: none;
           font-size: 12px;
           font-weight: 500;
           cursor: pointer;

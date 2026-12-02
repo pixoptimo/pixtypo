@@ -1,4 +1,4 @@
-import { TypographyEffect, EffectParameter } from "../../shared/types/effect";
+import { TypographyEffect } from "../../shared/types/effect";
 import { MASTER_EFFECTS_CATALOG } from "./catalog";
 
 export const EFFECTS_REGISTRY: TypographyEffect[] = [
