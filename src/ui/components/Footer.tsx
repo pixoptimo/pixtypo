@@ -1,5 +1,5 @@
 import React from "react";
-import { HelpCircle, BookOpen, ExternalLink } from "lucide-react";
+import { HelpCircle, ExternalLink } from "lucide-react";
 
 export const Footer: React.FC = () => {
   return (
@@ -14,15 +14,6 @@ export const Footer: React.FC = () => {
         >
           <HelpCircle size={14} />
           <span>Help</span>
-        </a>
-        <a
-          href="https://www.pixoptimo.com/tutorials"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="footer-btn"
-        >
-          <BookOpen size={14} />
-          <span>Tutorials</span>
         </a>
       </div>
 
